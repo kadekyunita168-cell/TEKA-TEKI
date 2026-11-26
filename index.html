@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teka-Teki Seru</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --primary: #7c3aed;
+      --primary-dark: #5b21b6;
+      --background: #f5f3ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, var(--background), #ede9fe);
+      color: #1f2937;
+    }
+
+    main {
+      width: min(90%, 620px);
+      padding: 2rem;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 18px 50px rgba(76, 29, 149, 0.15);
+      text-align: center;
+    }
+
+    h1 { margin-top: 0; color: var(--primary-dark); }
+
+    .question {
+      min-height: 64px;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      border-radius: 12px;
+      background: var(--background);
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      margin: 1rem 0 0.75rem;
+      padding: 0.8rem 1rem;
+      border: 2px solid #ddd6fe;
+      border-radius: 10px;
+      font: inherit;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 0.8rem 1.25rem;
+      background: var(--primary);
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover { background: var(--primary-dark); }
+
+    #result {
+      min-height: 24px;
+      margin: 1rem 0 0;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>🧩 Teka-Teki Seru</h1>
+    <p>Jawab pertanyaan berikut dengan tepat!</p>
+
+    <div class="question" id="question">
+      Apa yang semakin basah saat digunakan untuk mengeringkan sesuatu?
+    </div>
+
+    <form id="quiz">
+      <label for="answer" style="position:absolute;left:-9999px">Jawaban</label>
+      <input id="answer" type="text" placeholder="Ketik jawabanmu..." autocomplete="off" required>
+      <button type="submit">Jawab</button>
+    </form>
+
+    <p id="result" aria-live="polite"></p>
+  </main>
+
+  <script>
+    const quiz = document.getElementById('quiz');
+    const answer = document.getElementById('answer');
+    const result = document.getElementById('result');
+
+    quiz.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const response = answer.value.trim().toLowerCase();
+
+      if (response === 'handuk' || response === 'tuala') {
+        result.textContent = '🎉 Benar! Jawabannya adalah handuk.';
+        result.style.color = '#15803d';
+      } else {
+        result.textContent = '❌ Belum tepat. Coba lagi!';
+        result.style.color = '#b91c1c';
+      }
+    });
+  </script>
+</body>
+</html>
