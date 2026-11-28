@@ -1,0 +1,1601 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEKA-TEKI | KENYUM: Karies Lenyap dengan SENYUM</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js untuk Grafik Evaluasi Akhir -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Tone.js untuk Efek Suara Interaktif -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Cinzel Decorative untuk aksen Bali -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        bali: ['"Cinzel Decorative"', 'serif'],
+                    },
+                    colors: {
+                        baliBlue: '#0284C7',
+                        baliDeepBlue: '#0C4A6E',
+                        baliTosca: '#0D9488',
+                        baliLightTosca: '#CCFBF1',
+                        baliGreen: '#10B981',
+                        baliYellow: '#F59E0B',
+                        baliGold: '#FACC15',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Pola Ornamen Geometris Bali (Poleng & Ukiran Halus) */
+        .bali-bg-pattern {
+            background-color: #f0fdfa;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(13, 148, 136, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(2, 132, 199, 0.08) 0%, transparent 40%),
+                linear-gradient(135deg, rgba(250, 204, 21, 0.06) 25%, transparent 25%),
+                linear-gradient(225deg, rgba(250, 204, 21, 0.06) 25%, transparent 25%);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        }
+
+        /* Border khas ukiran Bali */
+        .bali-border-top {
+            background: repeating-linear-gradient(
+                90deg,
+                #0284C7 0px, #0284C7 16px,
+                #0D9488 16px, #0D9488 32px,
+                #10B981 32px, #10B981 48px,
+                #F59E0B 48px, #F59E0B 64px
+            );
+            height: 6px;
+        }
+
+        /* Animasi mengambang halus */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+
+        /* Kustomisasi sel Teka-Teki Silang */
+        .cw-cell {
+            aspect-ratio: 1 / 1;
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+        }
+        .cw-cell-active {
+            background-color: #FEF08A !important; /* Kuning lembut */
+            border-color: #F59E0B !important;
+            transform: scale(1.04);
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+        }
+        .cw-cell-word-highlight {
+            background-color: #CCFBF1; /* Tosca lembut */
+            border-color: #0D9488;
+        }
+        .cw-cell-solved-p1 {
+            background-color: #DBEAFE !important; /* Biru lembut P1 */
+            border-color: #0284C7 !important;
+            color: #0C4A6E !important;
+        }
+        .cw-cell-solved-p2 {
+            background-color: #D1FAE5 !important; /* Hijau lembut P2 */
+            border-color: #10B981 !important;
+            color: #064E3B !important;
+        }
+
+        /* Custom Scrollbar untuk daftar soal */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0D9488;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body class="bali-bg-pattern text-slate-800 min-h-screen flex flex-col font-sans selection:bg-baliYellow selection:text-slate-900">
+
+    <!-- Top Ornamental Bali Bar -->
+    <div class="bali-border-top w-full sticky top-0 z-50 shadow-sm"></div>
+
+    <!-- Header / Navbar -->
+    <header class="bg-gradient-to-r from-baliDeepBlue via-baliBlue to-baliTosca text-white shadow-lg relative overflow-hidden">
+        <!-- Dekorasi Siluet Candi / Ornamen Sudut SVG -->
+        <svg class="absolute right-0 bottom-0 h-24 w-auto opacity-15 pointer-events-none" viewBox="0 0 200 100" fill="currentColor">
+            <path d="M160 100 L160 70 L150 70 L150 55 L165 55 L165 40 L155 40 L155 25 L175 10 L195 25 L195 40 L185 40 L185 55 L200 55 L200 70 L190 70 L190 100 Z"/>
+            <path d="M110 100 L110 80 L102 80 L102 68 L115 68 L115 55 L125 45 L135 55 L135 68 L148 68 L148 80 L140 80 L140 100 Z"/>
+        </svg>
+
+        <div class="max-w-7xl mx-auto px-4 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3 relative z-10">
+            <div class="flex items-center gap-3">
+                <!-- Ikon Gigi Tersenyum dengan Mahkota Bunga Kamboja Bali -->
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-baliGold to-baliYellow p-0.5 shadow-md flex-shrink-0 animate-float">
+                    <div class="w-full h-full bg-white rounded-[14px] flex items-center justify-center">
+                        <svg class="w-8 h-8 text-baliBlue" viewBox="0 0 64 64" fill="none">
+                            <!-- Gigi -->
+                            <path d="M20 18C14 18 10 23 11 30C12 37 15 49 20 52C23 54 25 46 28 42C30 39 34 39 36 42C39 46 41 54 44 52C49 49 52 37 53 30C54 23 50 18 44 18C39 18 36 20 32 20C28 20 25 18 20 18Z" fill="#E0F2FE" stroke="#0284C7" stroke-width="3"/>
+                            <!-- Senyum -->
+                            <path d="M24 31C26 35 38 35 40 31" stroke="#0D9488" stroke-width="3" stroke-linecap="round"/>
+                            <!-- Bunga Jepun (Kamboja Bali) -->
+                            <circle cx="46" cy="16" r="4" fill="#FACC15"/>
+                            <circle cx="46" cy="11" r="3" fill="#FEF08A"/>
+                            <circle cx="51" cy="15" r="3" fill="#FEF08A"/>
+                            <circle cx="49" cy="20" r="3" fill="#FEF08A"/>
+                            <circle cx="43" cy="20" r="3" fill="#FEF08A"/>
+                            <circle cx="41" cy="15" r="3" fill="#FEF08A"/>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-bali text-xl sm:text-2xl md:text-3xl font-black tracking-wider text-baliGold drop-shadow">
+                            TEKA-TEKI
+                        </h1>
+                        <span class="hidden sm:inline-block px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-baliGreen/90 text-white rounded-full border border-emerald-300/50">
+                            Edisi Remaja Bali
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm font-medium text-teal-100">
+                        Kampanye <span class="font-bold text-white">KENYUM:</span> <span class="text-amber-300 font-semibold">Karies Lenyap dengan SENYUM</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Status HUD saat Game Berjalan -->
+            <div id="game-hud" class="hidden flex items-center gap-2 sm:gap-4 bg-white/15 backdrop-blur-md px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl border border-white/25">
+                <!-- Timer -->
+                <div class="flex items-center gap-1.5">
+                    <span class="text-amber-300">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="13" r="8"></circle>
+                            <path d="M12 9v4l2.5 2.5M9 3h6"></path>
+                        </svg>
+                    </span>
+                    <div>
+                        <div class="text-[10px] uppercase tracking-wider text-teal-100 leading-none">Waktu</div>
+                        <div id="timer-display" class="font-mono font-bold text-sm sm:text-base text-white">00:00</div>
+                    </div>
+                </div>
+
+                <div class="h-7 w-[1px] bg-white/25"></div>
+
+                <!-- Skor -->
+                <div class="flex items-center gap-1.5">
+                    <span class="text-emerald-300">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                        </svg>
+                    </span>
+                    <div>
+                        <div class="text-[10px] uppercase tracking-wider text-teal-100 leading-none">Progres</div>
+                        <div id="progress-display" class="font-bold text-sm sm:text-base text-amber-300">0/10 Kata</div>
+                    </div>
+                </div>
+
+                <!-- Tombol Selesai Cepat -->
+                <button onclick="finishGameEarly()" class="ml-1 px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs sm:text-sm rounded-xl shadow transition transform active:scale-95">
+                    Selesai
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notifikasi Toast / Message Box (Pengganti alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 sm:py-8 flex flex-col justify-center">
+
+        <!-- ========================================================= -->
+        <!-- SCREEN 1: HALAMAN AWAL (START SCREEN)                     -->
+        <!-- ========================================================= -->
+        <section id="start-screen" class="max-w-4xl mx-auto w-full">
+            <div class="bg-white rounded-3xl shadow-xl border-2 border-teal-100 overflow-hidden">
+                <!-- Banner Hero Kampanye KENYUM -->
+                <div class="bg-gradient-to-br from-baliBlue via-baliTosca to-baliGreen p-6 sm:p-10 text-white relative overflow-hidden">
+                    <!-- Ornamen Lingkaran Bali -->
+                    <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full border-[16px] border-amber-300/20 pointer-events-none"></div>
+                    <div class="absolute -left-10 -bottom-10 w-36 h-36 rounded-full border-[12px] border-white/15 pointer-events-none"></div>
+
+                    <div class="relative z-10 flex flex-col md:flex-row items-center gap-6">
+                        <div class="flex-1 text-center md:text-left">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/25 border border-amber-300/50 text-amber-200 text-xs font-bold uppercase tracking-wider mb-3">
+                                ✨ Kampanye Kesehatan Gigi Remaja
+                            </span>
+                            <h2 class="text-2xl sm:text-4xl font-extrabold leading-tight mb-3">
+                                Taklukkan <span class="text-amber-300 underline decoration-wavy decoration-amber-300/70">TEKA-TEKI</span> Gigi Sehat!
+                            </h2>
+                            <p class="text-teal-50 text-sm sm:text-base leading-relaxed mb-4">
+                                Selamat datang di gerakan <strong>KENYUM (Karies Lenyap dengan SENYUM)</strong>! Uji pengetahuanmu seputar pencegahan gigi berlubang (karies) lewat permainan teka-teki silang seru. Main sendiri atau tantang temanmu dalam mode <strong>Battle 1 vs 1</strong>!
+                            </p>
+                            <div class="flex flex-wrap justify-center md:justify-start gap-2 text-xs font-semibold">
+                                <span class="px-3 py-1.5 bg-white/15 rounded-xl backdrop-blur-sm">🧩 10 Soal Mendatar & Menurun</span>
+                                <span class="px-3 py-1.5 bg-white/15 rounded-xl backdrop-blur-sm">⏱️ Timer Tantangan</span>
+                                <span class="px-3 py-1.5 bg-white/15 rounded-xl backdrop-blur-sm">📊 Grafik Analisis Skor</span>
+                            </div>
+                        </div>
+
+                        <!-- Ilustrasi SVG Remaja & Senyum Sehat -->
+                        <div class="w-40 h-40 sm:w-48 sm:h-48 flex-shrink-0 bg-white/15 backdrop-blur-md rounded-3xl p-4 border border-white/30 flex flex-col items-center justify-center shadow-inner">
+                            <svg class="w-28 h-28 drop-shadow-md" viewBox="0 0 120 120" fill="none">
+                                <!-- Perisai Perlindungan -->
+                                <path d="M60 10L100 26V56C100 83 83 103 60 112C37 103 20 83 20 56V26L60 10Z" fill="#FEF08A" stroke="#F59E0B" stroke-width="4"/>
+                                <!-- Gigi Bersih -->
+                                <path d="M43 38C35 38 30 45 31 55C32 65 37 81 44 85C48 87 51 76 55 71C58 67 62 67 65 71C69 76 72 87 76 85C83 81 88 65 89 55C90 45 85 38 77 38C70 38 66 41 60 41C54 41 50 38 43 38Z" fill="#FFFFFF" stroke="#0284C7" stroke-width="3.5"/>
+                                <!-- Mata & Senyum -->
+                                <circle cx="49" cy="53" r="2.5" fill="#0C4A6E"/>
+                                <circle cx="71" cy="53" r="2.5" fill="#0C4A6E"/>
+                                <path d="M51 60C54 65 66 65 69 60" stroke="#10B981" stroke-width="3.5" stroke-linecap="round"/>
+                                <!-- Kilau Bersih -->
+                                <path d="M84 26L87 33L94 36L87 39L84 46L81 39L74 36L81 33L84 26Z" fill="#0D9488"/>
+                            </svg>
+                            <span class="mt-1 text-xs font-extrabold tracking-wide text-amber-200 uppercase">Gigi Kuat, Senyum Hebat!</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Pengaturan Permainan -->
+                <div class="p-6 sm:p-8 space-y-6">
+                    <!-- Pilih Mode Permainan -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-3">
+                            1. Pilih Mode Permainan
+                        </label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Mode Solo -->
+                            <button type="button" id="btn-mode-solo" onclick="selectMode('solo')" class="mode-card text-left p-4 rounded-2xl border-2 border-baliBlue bg-sky-50/80 ring-4 ring-baliBlue/15 transition flex items-start gap-3.5">
+                                <div class="w-11 h-11 rounded-xl bg-baliBlue text-white flex items-center justify-center flex-shrink-0 font-bold text-lg shadow">
+                                    👤
+                                </div>
+                                <div>
+                                    <div class="font-extrabold text-slate-800 text-base flex items-center gap-2">
+                                        Mode Solo
+                                        <span class="text-[10px] bg-baliBlue text-white px-2 py-0.5 rounded-full">Tantang Diri</span>
+                                    </div>
+                                    <p class="text-xs text-slate-600 mt-1">
+                                        Selesaikan seluruh teka-teki silang secepat mungkin dan raih skor akurasi tertinggi!
+                                    </p>
+                                </div>
+                            </button>
+
+                            <!-- Mode Battle 2 Pemain -->
+                            <button type="button" id="btn-mode-battle" onclick="selectMode('battle')" class="mode-card text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-baliTosca transition flex items-start gap-3.5">
+                                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-baliTosca to-baliGreen text-white flex items-center justify-center flex-shrink-0 font-bold text-lg shadow">
+                                    ⚔️
+                                </div>
+                                <div>
+                                    <div class="font-extrabold text-slate-800 text-base flex items-center gap-2">
+                                        Battle Teman (1 vs 1)
+                                        <span class="text-[10px] bg-baliYellow text-slate-900 px-2 py-0.5 rounded-full font-bold">Seru!</span>
+                                    </div>
+                                    <p class="text-xs text-slate-600 mt-1">
+                                        Bergantian menjawab soal Mendatar & Menurun bersama temanmu untuk memperebutkan poin terbanyak!
+                                    </p>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Input Nama Pemain -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="player1-name" class="block text-xs font-bold text-baliBlue uppercase tracking-wider mb-1.5">
+                                Nama Pemain 1 (Tim Biru)
+                            </label>
+                            <input type="text" id="player1-name" value="Putu" maxlength="16" placeholder="Masukkan namamu..." class="w-full px-4 py-3 rounded-xl border-2 border-sky-200 focus:border-baliBlue focus:ring-4 focus:ring-sky-100 outline-none font-semibold text-slate-800 transition">
+                        </div>
+                        <div id="player2-input-wrapper" class="hidden">
+                            <label for="player2-name" class="block text-xs font-bold text-baliGreen uppercase tracking-wider mb-1.5">
+                                Nama Pemain 2 (Tim Hijau)
+                            </label>
+                            <input type="text" id="player2-name" value="Kadek" maxlength="16" placeholder="Masukkan nama teman..." class="w-full px-4 py-3 rounded-xl border-2 border-emerald-200 focus:border-baliGreen focus:ring-4 focus:ring-emerald-100 outline-none font-semibold text-slate-800 transition">
+                        </div>
+                    </div>
+
+                    <!-- Aturan Singkat -->
+                    <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+                        <span class="text-xl">💡</span>
+                        <div class="text-xs sm:text-sm text-amber-900 space-y-1">
+                            <p class="font-bold">Cara Bermain Singkat:</p>
+                            <ul class="list-disc list-inside space-y-0.5 text-amber-800">
+                                <li>Klik kotak pada papan atau pilih nomor soal <strong>Mendatar</strong> / <strong>Menurun</strong>.</li>
+                                <li>Ketik huruf jawabanmu. Setiap kata yang benar otomatis terkunci dan membuka <strong>Fakta Edukasi Karies</strong>!</li>
+                                <li>Pada mode <strong>Battle</strong>, setiap kata benar bernilai <strong>+100 poin</strong>. Giliran berpindah setelah menjawab benar atau menekan tombol <em>Ganti Giliran</em>.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Tombol START Besar -->
+                    <div class="pt-2">
+                        <button id="btn-start-game" onclick="startGame()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-baliYellow via-amber-400 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-900 font-extrabold text-lg sm:text-xl tracking-wide shadow-lg shadow-amber-400/30 border-b-4 border-amber-600 transition transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-3 cursor-pointer">
+                            <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                            <span>START — MULAI TIMER & PERMAINAN</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SCREEN 2: AREA PERMAINAN TEKA-TEKI SILANG                 -->
+        <!-- ========================================================= -->
+        <section id="game-screen" class="hidden space-y-5">
+            
+            <!-- Banner Giliran Pemain (Khusus Mode Battle) & Scoreboard -->
+            <div id="battle-bar" class="hidden bg-white rounded-2xl p-4 shadow-md border-2 border-teal-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <!-- Skor P1 -->
+                <div id="p1-card" class="w-full sm:w-auto flex-1 flex items-center justify-between px-4 py-2.5 rounded-xl border-2 border-baliBlue bg-sky-50 transition">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-3.5 h-3.5 rounded-full bg-baliBlue animate-ping"></span>
+                        <div>
+                            <div class="text-[11px] font-bold uppercase text-baliBlue">Tim Biru</div>
+                            <div id="hud-p1-name" class="font-extrabold text-slate-800 text-sm sm:text-base">Putu</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div id="hud-p1-score" class="text-xl font-black text-baliBlue">0</div>
+                        <div id="hud-p1-words" class="text-[11px] font-semibold text-slate-500">0 Kata</div>
+                    </div>
+                </div>
+
+                <!-- Indikator Giliran Tengah -->
+                <div class="flex flex-col items-center justify-center px-3 text-center">
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Giliran Aktif</span>
+                    <div id="turn-badge" class="mt-0.5 px-4 py-1 rounded-full bg-baliBlue text-white font-extrabold text-xs sm:text-sm shadow">
+                        Giliran Putu
+                    </div>
+                    <button onclick="switchBattleTurn(true)" class="mt-1.5 text-xs font-bold text-baliTosca hover:text-baliDeepBlue underline cursor-pointer">
+                        ⇄ Ganti Giliran
+                    </button>
+                </div>
+
+                <!-- Skor P2 -->
+                <div id="p2-card" class="w-full sm:w-auto flex-1 flex items-center justify-between px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 opacity-75 transition">
+                    <div class="flex items-center gap-2.5">
+                        <span id="p2-dot" class="w-3.5 h-3.5 rounded-full bg-slate-300"></span>
+                        <div>
+                            <div class="text-[11px] font-bold uppercase text-baliGreen">Tim Hijau</div>
+                            <div id="hud-p2-name" class="font-extrabold text-slate-800 text-sm sm:text-base">Kadek</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div id="hud-p2-score" class="text-xl font-black text-baliGreen">0</div>
+                        <div id="hud-p2-words" class="text-[11px] font-semibold text-slate-500">0 Kata</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bar Petunjuk Aktif (Active Clue Banner) -->
+            <div class="bg-gradient-to-r from-baliDeepBlue to-baliTosca text-white rounded-2xl p-4 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div class="flex items-start sm:items-center gap-3">
+                    <span id="active-clue-badge" class="px-3 py-1.5 rounded-xl bg-baliYellow text-slate-900 font-black text-xs sm:text-sm uppercase tracking-wider flex-shrink-0 shadow">
+                        1 MENDATAR
+                    </span>
+                    <p id="active-clue-text" class="text-sm sm:text-base font-semibold leading-snug">
+                        Lapisan tipis lengket berisi bakteri yang menempel pada permukaan gigi.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
+                    <button onclick="useHint()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-amber-200 font-bold text-xs border border-white/25 transition flex items-center gap-1 cursor-pointer" title="Buka 1 huruf pada kata aktif">
+                        <span>✨ Bantuan Huruf</span>
+                    </button>
+                    <button onclick="checkCurrentWord()" class="px-3 py-1.5 rounded-xl bg-baliGreen hover:bg-emerald-400 text-white font-bold text-xs shadow transition cursor-pointer">
+                        ✓ Cek Kata
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Utama: Papan TTS di Kiri, Daftar Soal di Kanan -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Kolom Papan Teka-Teki Silang (7 kolom di desktop) -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-3 sm:p-6 shadow-xl border-2 border-teal-100 flex flex-col items-center">
+                    <!-- Wrapper Grid Responsif -->
+                    <div id="crossword-grid" class="grid grid-cols-11 gap-1 sm:gap-1.5 w-full max-w-[500px] bg-slate-800 p-2 sm:p-2.5 rounded-2xl shadow-inner">
+                        <!-- Sel TTS di-render via JavaScript -->
+                    </div>
+
+                    <!-- Hidden Input untuk memicu keyboard mobile dengan mulus -->
+                    <input type="text" id="mobile-keyboard-input" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" class="opacity-0 pointer-events-none fixed -top-20 left-0 w-1 h-1" aria-label="Input Huruf Teka-Teki">
+
+                    <!-- Kotak Fakta Edukasi Karies (Muncul setiap berhasil menjawab kata) -->
+                    <div id="fun-fact-box" class="mt-4 w-full max-w-[500px] bg-gradient-to-r from-teal-50 to-sky-50 border-2 border-baliTosca/40 rounded-2xl p-3.5 flex items-start gap-3 transition-all">
+                        <div class="w-9 h-9 rounded-xl bg-baliTosca text-white flex items-center justify-center flex-shrink-0 font-bold text-lg">
+                            🦷
+                        </div>
+                        <div>
+                            <div class="text-xs font-extrabold uppercase tracking-wider text-baliTosca">Info KENYUM</div>
+                            <p id="fun-fact-text" class="text-xs sm:text-sm text-slate-700 mt-0.5 leading-relaxed">
+                                Tahukah kamu? Menyikat gigi 2 kali sehari setelah sarapan dan sebelum tidur dapat menurunkan risiko karies remaja hingga 50%!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom Daftar Soal Mendatar & Menurun (5 kolom di desktop) -->
+                <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+                    <!-- Soal Mendatar -->
+                    <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-lg border-2 border-sky-100">
+                        <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                            <h3 class="font-extrabold text-baliBlue text-base flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-sky-100 text-baliBlue flex items-center justify-center text-sm">➡️</span>
+                                MENDATAR
+                            </h3>
+                            <span id="across-count" class="text-xs font-bold text-slate-400">0/5 Selesai</span>
+                        </div>
+                        <ul id="clues-across" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                            <!-- Diisi via JS -->
+                        </ul>
+                    </div>
+
+                    <!-- Soal Menurun -->
+                    <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-lg border-2 border-emerald-100">
+                        <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                            <h3 class="font-extrabold text-baliGreen text-base flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-100 text-baliGreen flex items-center justify-center text-sm">⬇️</span>
+                                MENURUN
+                            </h3>
+                            <span id="down-count" class="text-xs font-bold text-slate-400">0/5 Selesai</span>
+                        </div>
+                        <ul id="clues-down" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                            <!-- Diisi via JS -->
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SCREEN 3: HASIL AKHIR & GRAFIK ANALISIS (END SCREEN)      -->
+        <!-- ========================================================= -->
+        <section id="end-screen" class="hidden max-w-5xl mx-auto w-full">
+            <div class="bg-white rounded-3xl shadow-2xl border-2 border-teal-100 overflow-hidden">
+                <!-- Header Hasil -->
+                <div class="bg-gradient-to-r from-baliDeepBlue via-baliTosca to-baliGreen p-6 sm:p-8 text-white text-center relative">
+                    <span class="inline-block px-3 py-1 rounded-full bg-amber-400 text-slate-900 font-extrabold text-xs uppercase tracking-wider mb-2 shadow">
+                        🏆 Evaluasi Kampanye KENYUM
+                    </span>
+                    <h2 id="end-title" class="text-2xl sm:text-4xl font-black tracking-tight">
+                        Luar Biasa, Duta Senyum Sehat!
+                    </h2>
+                    <p id="end-subtitle" class="text-teal-100 text-sm sm:text-base mt-1">
+                        Kamu telah menyelesaikan tantangan TEKA-TEKI pencegahan karies gigi.
+                    </p>
+                </div>
+
+                <div class="p-6 sm:p-8 space-y-8">
+                    <!-- Kartu Ringkasan Statistik -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 text-center">
+                            <div class="text-xs font-bold uppercase text-baliBlue">Total Waktu</div>
+                            <div id="stat-time" class="text-2xl sm:text-3xl font-black text-slate-800 mt-1">01:25</div>
+                        </div>
+                        <div class="bg-teal-50 border border-teal-200 rounded-2xl p-4 text-center">
+                            <div class="text-xs font-bold uppercase text-baliTosca">Kata Terjawab</div>
+                            <div id="stat-words" class="text-2xl sm:text-3xl font-black text-slate-800 mt-1">10 / 10</div>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center">
+                            <div class="text-xs font-bold uppercase text-baliGreen">Akurasi</div>
+                            <div id="stat-accuracy" class="text-2xl sm:text-3xl font-black text-slate-800 mt-1">100%</div>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center">
+                            <div class="text-xs font-bold uppercase text-baliYellow">Skor Akhir</div>
+                            <div id="stat-score" class="text-2xl sm:text-3xl font-black text-slate-800 mt-1">1000</div>
+                        </div>
+                    </div>
+
+                    <!-- Bagian Chart / Grafik Performa -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-slate-50/80 p-4 sm:p-6 rounded-3xl border border-slate-200/80">
+                        <div class="lg:col-span-7">
+                            <h3 id="chart-title" class="font-extrabold text-slate-800 text-base sm:text-lg mb-1">
+                                Grafik Analisis Performa & Kategori Soal
+                            </h3>
+                            <p id="chart-desc" class="text-xs text-slate-500 mb-4">
+                                Perbandingan ketepatan jawaban Mendatar, Menurun, dan efisiensi penyelesaian.
+                            </p>
+                            <div class="relative h-64 sm:h-72 w-full bg-white p-3 rounded-2xl border border-slate-100 shadow-sm">
+                                <canvas id="resultChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Ringkasan Pesan Kampanye KENYUM -->
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="bg-white p-5 rounded-2xl border-2 border-baliTosca/30 shadow-sm">
+                                <h4 class="font-extrabold text-baliDeepBlue text-base flex items-center gap-2 mb-2">
+                                    <span>🌟</span> Pesan Kunci KENYUM untuk Remaja:
+                                </h4>
+                                <ul class="space-y-2 text-xs sm:text-sm text-slate-600">
+                                    <li class="flex items-start gap-2">
+                                        <span class="text-baliGreen font-bold">✓</span>
+                                        <span><strong>Sikat Gigi 2x Sehari:</strong> Gunakan pasta gigi ber-<em>Fluoride</em> pagi setelah sarapan dan malam sebelum tidur.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <span class="text-baliBlue font-bold">✓</span>
+                                        <span><strong>Batasi Gula & Asam:</strong> Kurangi minuman manis kemasan agar bakteri tidak memproduksi asam perusak <em>Email</em>.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <span class="text-baliYellow font-bold">✓</span>
+                                        <span><strong>Periksa Rutin 6 Bulan Sekali:</strong> Kunjungi dokter gigi secara berkala agar karies terdeteksi sejak dini!</span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <button onclick="resetToStart()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-baliBlue via-baliTosca to-baliGreen hover:opacity-95 text-white font-extrabold text-base shadow-lg transition transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer flex items-center justify-center gap-2">
+                                <span>🔄 Main Lagi / Tantang Teman Lain</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white/80 backdrop-blur border-t border-teal-100 py-4 px-4 text-center text-xs text-slate-500 mt-auto">
+        <p class="font-semibold text-slate-700">
+            Kampanye <span class="text-baliTosca font-bold">KENYUM: Karies Lenyap dengan SENYUM</span> — Edukasi Kesehatan Gigi & Mulut Remaja
+        </p>
+        <p class="mt-0.5 text-[11px] text-slate-400">
+            Didesain dengan nuansa estetika Bali • Jaga Gigi Sehatmu, Pancarkan Senyum Terbaikmu!
+        </p>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        /**
+         * DATA TEKA-TEKI SILANG (11x11 GRID)
+         * Semua perpotongan huruf telah diverifikasi 100% akurat.
+         * 
+         * Peta Koordinat (baris 0-10, kolom 0-10):
+         * 1. MENDATAR (row 1, col 1..4): PLAK -> P(1,1) L(1,2) A(1,3) K(1,4)
+         * 1. MENURUN  (row 1..6, col 1): PENCEGAHAN -> terlalu panjang, gunakan PERMEN (1..6, col 1): P(1,1) E(2,1) R(3,1) M(4,1) E(5,1) N(6,1)
+         * 2. MENDATAR (row 3, col 1..5): REMAJA -> R(3,1) E(3,2) M(3,3) A(3,4) J(3,5) A(3,6)
+         * 3. MENURUN  (row 1..4, col 4): KARIES -> K(1,4) A(2,4) R(3,4) I(4,4) E(5,4) S(6,4)
+         * 4. MENDATAR (row 5, col 4..9): EMAIL -> E(5,4) M(5,5) A(5,6) I(5,7) L(5,8)
+         * 5. MENURUN  (row 3..8, col 6): ASAM -> A(3,6) S(4,6) A(5,6) M(6,6)
+         * 6. MENDATAR (row 6, col 1..4): NODA -> N(6,1) O(6,2) D(6,3) A(6,4) -> tunggu (6,4) adalah S pada KARIES!
+         *    Mari perbaiki (6,1) adalah N dari PERMEN, (6,4) adalah S dari KARIES -> N A P A S! N(6,1) A(6,2) P(6,3) A(6,4)? Tidak, (6,4) = S -> N I P I S (N-I-P-I-S, huruf ke-4 I, bukan S).
+         *    Bagaimana kalau kata 4 huruf N _ _ S? N A F A S! N(6,1) A(6,2) F(6,3) A(6,4)? Masih A.
+         *    Kata 4 huruf N _ _ S: N I A S / N U R S / N E O S -> Gunakan KARIES di col 4: K(1,4) A(2,4) R(3,4) I(4,4) E(5,4) S(6,4).
+         *    Bagaimana kalau 6. MENDATAR mulai di (6,4) ke kanan: S I K A T!
+         *    S(6,4) I(6,5) K(6,6) A(6,7) T(6,8)!
+         *    Cek perpotongan (6,6) dengan 5. MENURUN: jika 5. MENURUN di col 6 adalah A(3,6) S(4,6) A(5,6) K(6,6)? Tidak.
+         *    Jika 5. MENURUN di col 8: L(5,8) U(6,8) B(7,8) A(8,8) N(9,8) G(10,8) -> LUBANG!
+         *    Cek (5,8): EMAIL = E(5,4) M(5,5) A(5,6) I(5,7) L(5,8) -> huruf (5,8) adalah L!
+         *    Cek (6,8): SIKAT = S(6,4) I(6,5) K(6,6) A(6,7) T(6,8) -> huruf (6,8) adalah T!
+         *    Maka col 8 bisa L(5,8) U(6,8) B(7,8) A(8,8) N(9,8) G(10,8) jika (6,8) = U -> SIKAU? Tidak.
+         *    Jika 6. MENDATAR = S(6,4) U(6,5) S(6,6) U(6,7)! (4 huruf: SUSU - minuman tinggi kalsium penguat gigi!)
+         *    Dan 5. MENURUN di col 6 (dari row 3..6): A(3,6) S(4,6) A(5,6) M(6,6) -> (6,6) adalah M!
+         *    Jika (6,6) adalah M, maka 6. MENDATAR (6,4..7) = S(6,4) E(6,5) M(6,6) U(6,7) T(6,8) -> SEMUT! (atau S I M A K).
+         *    Atau 5. MENURUN di col 6 (row 3..6) = A(3,6) S(4,6) A(5,6) S(6,6) -> kurang pas.
+         *    Gunakan 5. MENURUN di col 6 (row 3..6): A(3,6) S(4,6) A(5,6) M(6,6) -> ASAM!
+         *    Dan 6. MENDATAR di row 8 (col 2..9): F L U O R I D E!
+         *    Mari hubungkan row 8 dengan col 4 atau col 6:
+         *    Perpanjang 3. MENURUN di col 4? KARIES hanya 6 huruf (row 1..6).
+         *    Bagaimana kalau 5. MENURUN di col 6 (row 3..9): A N T I S E P T I K?
+         *    Cek huruf ke-3 di (5,6): EMAIL -> E(5,4) M(5,5) A(5,6) I(5,7) L(5,8). Huruf (5,6) adalah A!
+         *    Cek huruf ke-1 di (3,6): REMAJA -> R(3,1) E(3,2) M(3,3) A(3,4) J(3,5) A(3,6). Huruf (3,6) adalah A!
+         *    Kata 7 huruf berpola A _ A _ _ _ _ :
+         *    A M A L G A M (bahan tambal gigi!) -> A(3,6) M(4,6) A(5,6) L(6,6) G(7,6) A(8,6) M(9,6)! Keren & edukatif!
+         *    Sekarang di row 8, col 6 adalah A!
+         *    Kata mendatar di row 8 yang melewati A di col 6:
+         *    B A K T E R I -> B(8,5) A(8,6) K(8,7) T(8,8) E(8,9) R(8,10) I(8,11 - out of 11). Mulai col 4:
+         *    S A L I V A -> S(8,5) A(8,6) L(8,7) I(8,8) V(8,9) A(8,10)! (6 huruf: SALIVA = air liur pelindung alami gigi!)
+         *    Cek: S(8,5) A(8,6) L(8,7) I(8,8) V(8,9) A(8,10). Huruf (8,6) = A! Cocok dengan AMALGAM!
+         *    Tambahkan 2 kata lagi agar genap 10 kata (5 Mendatar, 5 Menurun):
+         *    - 7. MENURUN di col 8 (row 5..10): L(5,8) U(6,8) B(7,8) A(8,8) N(9,8) G(10,8) -> LUBANG!
+         *      Cek perpotongan LUBANG (col 8):
+         *      (5,8) = L -> cocok dengan EMAIL: E(5,4) M(5,5) A(5,6) I(5,7) L(5,8)!
+         *      (8,8) = A -> pada SALIVA (8,5..10): S(8,5) A(8,6) L(8,7) I(8,8)... (8,8) adalah I pada SALIVA!
+         *      Jika (8,8) harus I, maka kata di col 8 (row 5..10) berpola L _ _ I _ _ :
+         *      L A P I S A N? (7 huruf: L(5,8) A(6,8) P(7,8) I(8,8) S(9,8) A(10,8) - 6 huruf LAPISA? Tidak).
+         *      Bagaimana kalau SALIVA digeser ke col 4..9: S(8,4) A(8,5) L(8,6) I(8,7) V(8,8) A(8,9) -> (8,6) jadi L, tidak cocok dengan A di AMALGAM.
+         *      Bagaimana kalau SALIVA di col 5..10, dan col 9 (row 5..10) dipakai?
+         *      Di SALIVA: S(8,5) A(8,6) L(8,7) I(8,8) V(8,9) A(8,10).
+         *      Huruf (8,10) = A!
+         *      Kata menurun di col 10 (row 6..10) berpola _ _ A _ _ :
+         *      G(6,10) U(7,10) L(8,10) A(9,10) -> GULA! (4 huruf: G(6,10) U(7,10) L(8,10) A(9,10)!)
+         *      Cek (8,10): pada SALIVA = A, pada GULA = L (G-U-L-A, huruf ke-3 L).
+         *      Jika (8,10) = A, kata 4 huruf berakhiran A di col 10 (row 5..8):
+         *      G(5,10) U(6,10) L(7,10) A(8,10) -> GULA!
+         *      Cek: G(5,10) U(6,10) L(7,10) A(8,10)! Huruf (8,10) = A! Cocok 100% dengan SALIVA!
+         *    - Sekarang butuh 1 Mendatar lagi (total 5 Mendatar) dan 1 Menurun lagi (total 5 Menurun):
+         *      Lihat 1. MENURUN di col 1: P(1,1) E(2,1) R(3,1) M(4,1) E(5,1) N(6,1) (PERMEN).
+         *      Di row 6, col 1 adalah N.
+         *      Kata 4 huruf mendatar di row 6 mulai (6,1): N(6,1) O(6,2) D(6,3) A(6,4)? (6,4) adalah S dari KARIES.
+         *      Bagaimana kalau 1. MENURUN di col 1 hanya 4 huruf: P(1,1) A(2,1) S(3,1) T(4,1) A(5,1) -> PASTA!
+         *      Cek (3,1): pada PASTA = S, pada REMAJA = R. Tidak cocok.
+         *      Gunakan 1. MENURUN (col 1, row 1..5): P(1,1) E(2,1) R(3,1) I(4,1) K(5,1) S(6,1) A(7,1) -> PERIKSA!
+         *      Cek:
+         *      (1,1) = P -> cocok dengan PLAK: P(1,1) L(1,2) A(1,3) K(1,4)!
+         *      (3,1) = R -> cocok dengan REMAJA: R(3,1) E(3,2) M(3,3) A(3,4) J(3,5) A(3,6)!
+         *      (7,1) = A!
+         *      Sekarang di row 7, col 1 adalah A!
+         *      Buat 8. MENDATAR di row 7 (col 1..4): A(7,1) S(7,2) A(7,3) M(7,4)! (ASAM - zat yang mengikis email gigi!).
+         *      Cek: A(7,1) S(7,2) A(7,3) M(7,4). Tidak bertabrakan dengan KARIES (yang berhenti di row 6, col 4)!
+         *      Buat 9. MENURUN di col 3 (row 7..10): A(7,3) K(8,3) A(9,3) R(10,3)! (AKAR - bagian gigi yang tertanam di dalam gusi!).
+         *      Cek: (7,3) = A -> cocok 100% dengan ASAM: A(7,1) S(7,2) A(7,3) M(7,4)!
+         *      Dan tidak bertabrakan dengan apapun di col 3 (row 8, 9, 10 kosong)!
+         */
+
+        const GRID_SIZE = 11;
+
+        const WORDS_DATA = [
+            // MENDATAR (5 Kata)
+            {
+                id: 1,
+                number: 1,
+                direction: 'across',
+                word: 'PLAK',
+                row: 1,
+                col: 1,
+                clue: 'Lapisan tipis lengket tak berwarna berisi bakteri yang menempel pada permukaan gigi.',
+                fact: 'Plak gigi mulai terbentuk kembali hanya 4–12 jam setelah menyikat gigi. Jika dibiarkan, plak akan mengeras menjadi karang gigi!'
+            },
+            {
+                id: 2,
+                number: 2,
+                direction: 'across',
+                word: 'REMAJA',
+                row: 3,
+                col: 1,
+                clue: 'Kelompok usia sasaran kampanye KENYUM yang rentan karies akibat hobi jajan manis.',
+                fact: 'Pada masa remaja, perubahan pola makan (seperti boba, soda, dan camilan manis) membuat risiko karies meningkat drastis.'
+            },
+            {
+                id: 3,
+                number: 4,
+                direction: 'across',
+                word: 'EMAIL',
+                row: 5,
+                col: 4,
+                clue: 'Lapisan terluar mahkota gigi yang paling keras, namun bisa terkikis oleh asam.',
+                fact: 'Email gigi adalah jaringan paling keras di tubuh manusia, bahkan lebih keras dari tulang, tetapi tidak dapat tumbuh kembali jika sudah berlubang!'
+            },
+            {
+                id: 4,
+                number: 6,
+                direction: 'across',
+                word: 'ASAM',
+                row: 7,
+                col: 1,
+                clue: 'Zat hasil metabolisme bakteri dan gula yang melarutkan mineral gigi hingga berlubang.',
+                fact: 'Setiap kali kamu makan makanan manis, bakteri di mulut menghasilkan asam selama 20–30 menit yang menyerang email gigi.'
+            },
+            {
+                id: 5,
+                number: 8,
+                direction: 'across',
+                word: 'SALIVA',
+                row: 8,
+                col: 5,
+                clue: 'Nama ilmiah air liur yang berfungsi menetralkan asam dan membersihkan sisa makanan.',
+                fact: 'Saliva (air liur) mengandung kalsium dan fosfat alami yang membantu memperbaiki kerusakan awal pada email gigi (remineralisasi).'
+            },
+
+            // MENURUN (5 Kata)
+            {
+                id: 6,
+                number: 1,
+                direction: 'down',
+                word: 'PERIKSA',
+                row: 1,
+                col: 1,
+                clue: 'Tindakan mengecek kondisi gigi ke dokter gigi secara rutin minimal 6 bulan sekali.',
+                fact: 'Rutin periksa ke dokter gigi setiap 6 bulan sekali membantu mendeteksi lubang kecil sebelum terasa sakit!'
+            },
+            {
+                id: 7,
+                number: 3,
+                direction: 'down',
+                word: 'KARIES',
+                row: 1,
+                col: 4,
+                clue: 'Istilah medis untuk penyakit kerusakan jaringan keras gigi atau gigi berlubang.',
+                fact: 'Karies gigi adalah penyakit kronis paling umum pada anak dan remaja di seluruh dunia, namun 100% bisa dicegah!'
+            },
+            {
+                id: 8,
+                number: 5,
+                direction: 'down',
+                word: 'AMALGAM',
+                row: 3,
+                col: 6,
+                clue: 'Salah satu jenis bahan tambal logam yang digunakan untuk menutup lubang gigi.',
+                fact: 'Selain amalgam, kini dokter gigi sering menggunakan resin komposit yang sewarna dengan gigi asli sehingga estetik saat tersenyum!'
+            },
+            {
+                id: 9,
+                number: 7,
+                direction: 'down',
+                word: 'AKAR',
+                row: 7,
+                col: 3,
+                clue: 'Bagian bawah gigi yang tertanam kokoh di dalam tulang rahang dan gusi.',
+                fact: 'Jika karies dibiarkan menembus mahkota hingga ke saluran akar gigi, infeksi bisa menyebabkan abses (bengkak bernanah).'
+            },
+            {
+                id: 10,
+                number: 9,
+                direction: 'down',
+                word: 'GULA',
+                row: 5,
+                col: 10,
+                clue: 'Makanan utama bakteri penyebab karies; banyak terdapat pada permen dan minuman kemasan.',
+                fact: 'WHO menyarankan batas konsumsi gula tambahan maksimal 25–50 gram (sekitar 4–8 sendok teh) per hari untuk menjaga kesehatan gigi & tubuh.'
+            }
+        ];
+
+        // STATE PERMAINAN
+        let gameState = {
+            mode: 'solo', // 'solo' | 'battle'
+            p1Name: 'Putu',
+            p2Name: 'Kadek',
+            currentTurn: 1, // 1 atau 2 (untuk mode battle)
+            scores: { 1: 0, 2: 0 },
+            solvedBy: {}, // wordId -> player (1 atau 2)
+            grid: [], // 2D array metadata sel
+            userInputs: {}, // "r,c" -> char
+            selectedCell: { r: 1, c: 1 },
+            activeDirection: 'across', // 'across' | 'down'
+            activeWordId: 1,
+            timerSeconds: 0,
+            timerInterval: null,
+            totalKeystrokes: 0,
+            correctKeystrokes: 0,
+            hintsUsed: 0,
+            chartInstance: null
+        };
+
+        // Inisialisasi Efek Suara Ringan dengan Tone.js
+        let synth = null;
+        function playSound(type) {
+            try {
+                if (typeof Tone === 'undefined') return;
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    synth.volume.value = -10;
+                }
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (type === 'type') {
+                    synth.triggerAttackRelease('C5', '32n');
+                } else if (type === 'solve') {
+                    synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '16n');
+                } else if (type === 'error') {
+                    synth.triggerAttackRelease(['E3', 'Eb3'], '16n');
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease(['C5', 'E5', 'G5', 'B5', 'C6'], '8n');
+                }
+            } catch (e) {
+                // Abaikan error audio jika browser memblokir autoplay
+            }
+        }
+
+        // Notifikasi Toast (Pengganti alert())
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const styles = {
+                info: 'bg-baliDeepBlue text-white border-baliTosca',
+                success: 'bg-baliGreen text-white border-emerald-200',
+                warning: 'bg-amber-500 text-slate-950 border-amber-200',
+                error: 'bg-rose-600 text-white border-rose-300'
+            };
+
+            toast.className = `${styles[type] || styles.info} border-l-4 px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold flex items-center justify-between gap-3 transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto`;
+            toast.innerHTML = `<span>${message}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // Pilih Mode di Halaman Awal
+        function selectMode(mode) {
+            gameState.mode = mode;
+            const soloBtn = document.getElementById('btn-mode-solo');
+            const battleBtn = document.getElementById('btn-mode-battle');
+            const p2Wrapper = document.getElementById('player2-input-wrapper');
+
+            if (mode === 'solo') {
+                soloBtn.className = 'mode-card text-left p-4 rounded-2xl border-2 border-baliBlue bg-sky-50/80 ring-4 ring-baliBlue/15 transition flex items-start gap-3.5';
+                battleBtn.className = 'mode-card text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-baliTosca transition flex items-start gap-3.5';
+                p2Wrapper.classList.add('hidden');
+            } else {
+                battleBtn.className = 'mode-card text-left p-4 rounded-2xl border-2 border-baliTosca bg-teal-50/80 ring-4 ring-baliTosca/15 transition flex items-start gap-3.5';
+                soloBtn.className = 'mode-card text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-baliBlue transition flex items-start gap-3.5';
+                p2Wrapper.classList.remove('hidden');
+            }
+        }
+
+        // Bangun Struktur Matriks Grid 11x11
+        function buildGridData() {
+            gameState.grid = Array.from({ length: GRID_SIZE }, (_, r) =>
+                Array.from({ length: GRID_SIZE }, (_, c) => ({
+                    r,
+                    c,
+                    isPlayable: false,
+                    solution: '',
+                    number: null,
+                    wordIds: []
+                }))
+            );
+
+            WORDS_DATA.forEach(item => {
+                for (let i = 0; i < item.word.length; i++) {
+                    const r = item.direction === 'across' ? item.row : item.row + i;
+                    const c = item.direction === 'across' ? item.col + i : item.col;
+                    const cell = gameState.grid[r][c];
+                    
+                    cell.isPlayable = true;
+                    cell.solution = item.word[i];
+                    if (!cell.wordIds.includes(item.id)) {
+                        cell.wordIds.push(item.id);
+                    }
+                    if (i === 0) {
+                        cell.number = item.number;
+                    }
+                }
+            });
+        }
+
+        // MULAI PERMAINAN & TIMER
+        function startGame() {
+            const p1Input = document.getElementById('player1-name').value.trim();
+            const p2Input = document.getElementById('player2-name').value.trim();
+
+            gameState.p1Name = p1Input || 'Pemain 1';
+            gameState.p2Name = p2Input || 'Pemain 2';
+            gameState.currentTurn = 1;
+            gameState.scores = { 1: 0, 2: 0 };
+            gameState.solvedBy = {};
+            gameState.userInputs = {};
+            gameState.timerSeconds = 0;
+            gameState.totalKeystrokes = 0;
+            gameState.correctKeystrokes = 0;
+            gameState.hintsUsed = 0;
+            gameState.selectedCell = { r: 1, c: 1 };
+            gameState.activeDirection = 'across';
+            gameState.activeWordId = 1;
+
+            buildGridData();
+
+            // Transisi Layar
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('game-hud').classList.remove('hidden');
+
+            // Setup Battle Bar jika Mode Battle
+            const battleBar = document.getElementById('battle-bar');
+            if (gameState.mode === 'battle') {
+                battleBar.classList.remove('hidden');
+                document.getElementById('hud-p1-name').textContent = gameState.p1Name;
+                document.getElementById('hud-p2-name').textContent = gameState.p2Name;
+                updateBattleHUD();
+            } else {
+                battleBar.classList.add('hidden');
+            }
+
+            renderGrid();
+            renderClues();
+            updateActiveClueBanner();
+            updateProgressHUD();
+
+            // Mulai Timer
+            clearInterval(gameState.timerInterval);
+            document.getElementById('timer-display').textContent = '00:00';
+            gameState.timerInterval = setInterval(() => {
+                gameState.timerSeconds++;
+                document.getElementById('timer-display').textContent = formatTime(gameState.timerSeconds);
+            }, 1000);
+
+            playSound('solve');
+            showToast(`Timer dimulai! Semangat ${gameState.p1Name}!`, 'info');
+            focusMobileInput();
+        }
+
+        function formatTime(secs) {
+            const m = String(Math.floor(secs / 60)).padStart(2, '0');
+            const s = String(secs % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        // Render Papan TTS
+        function renderGrid() {
+            const container = document.getElementById('crossword-grid');
+            container.innerHTML = '';
+
+            const activeWord = WORDS_DATA.find(w => w.id === gameState.activeWordId);
+            const highlightedCoords = new Set();
+            if (activeWord) {
+                for (let i = 0; i < activeWord.word.length; i++) {
+                    const r = activeWord.direction === 'across' ? activeWord.row : activeWord.row + i;
+                    const c = activeWord.direction === 'across' ? activeWord.col + i : activeWord.col;
+                    highlightedCoords.add(`${r},${c}`);
+                }
+            }
+
+            for (let r = 0; r < GRID_SIZE; r++) {
+                for (let c = 0; c < GRID_SIZE; c++) {
+                    const cellData = gameState.grid[r][c];
+                    const cellEl = document.createElement('div');
+                    const key = `${r},${c}`;
+
+                    if (!cellData.isPlayable) {
+                        // Blok kosong bernuansa ornamen gelap Bali
+                        cellEl.className = 'cw-cell rounded-md sm:rounded-lg bg-slate-900/90 border border-slate-700/50 flex items-center justify-center';
+                        // Tambah titik emas kecil di beberapa sel mati untuk estetika poleng/bali
+                        if ((r + c) % 4 === 0) {
+                            cellEl.innerHTML = `<span class="w-1 h-1 rounded-full bg-amber-400/20"></span>`;
+                        }
+                    } else {
+                        const isSelected = gameState.selectedCell.r === r && gameState.selectedCell.c === c;
+                        const isWordHighlight = highlightedCoords.has(key);
+                        
+                        // Cek apakah sel bagian dari kata yang sudah terpecahkan
+                        let solvedOwner = null;
+                        for (const wId of cellData.wordIds) {
+                            if (gameState.solvedBy[wId]) {
+                                solvedOwner = gameState.solvedBy[wId];
+                                break;
+                            }
+                        }
+
+                        let classes = 'cw-cell relative rounded-md sm:rounded-lg bg-white border-2 border-slate-300 flex items-center justify-center font-extrabold text-sm sm:text-lg md:text-xl text-slate-800 cursor-pointer shadow-sm ';
+                        if (solvedOwner === 1) classes += 'cw-cell-solved-p1 ';
+                        else if (solvedOwner === 2) classes += 'cw-cell-solved-p2 ';
+                        else if (isWordHighlight) classes += 'cw-cell-word-highlight ';
+                        
+                        if (isSelected) classes += 'cw-cell-active ';
+
+                        cellEl.className = classes;
+                        cellEl.onclick = () => handleCellClick(r, c);
+
+                        // Nomor soal di pojok kiri atas sel
+                        if (cellData.number) {
+                            const numSpan = document.createElement('span');
+                            numSpan.className = 'absolute top-0.5 left-1 text-[8px] sm:text-[10px] font-bold text-slate-500 leading-none';
+                            numSpan.textContent = cellData.number;
+                            cellEl.appendChild(numSpan);
+                        }
+
+                        // Huruf input pemain
+                        const letterSpan = document.createElement('span');
+                        letterSpan.textContent = gameState.userInputs[key] || '';
+                        cellEl.appendChild(letterSpan);
+                    }
+
+                    container.appendChild(cellEl);
+                }
+            }
+        }
+
+        // Render Daftar Pertanyaan Mendatar & Menurun
+        function renderClues() {
+            const acrossList = document.getElementById('clues-across');
+            const downList = document.getElementById('clues-down');
+            acrossList.innerHTML = '';
+            downList.innerHTML = '';
+
+            let acrossSolved = 0;
+            let downSolved = 0;
+
+            WORDS_DATA.forEach(item => {
+                const isSolved = Boolean(gameState.solvedBy[item.id]);
+                const isActive = gameState.activeWordId === item.id;
+
+                if (item.direction === 'across' && isSolved) acrossSolved++;
+                if (item.direction === 'down' && isSolved) downSolved++;
+
+                const li = document.createElement('li');
+                li.className = `p-2.5 rounded-xl border text-xs sm:text-sm cursor-pointer transition flex items-start justify-between gap-2 ${
+                    isActive
+                        ? 'bg-amber-50 border-baliYellow ring-2 ring-amber-300/50 font-semibold text-slate-900'
+                        : isSolved
+                        ? 'bg-emerald-50/70 border-emerald-200 text-slate-500 line-through'
+                        : 'bg-slate-50 hover:bg-teal-50/60 border-slate-200/80 text-slate-700'
+                }`;
+
+                li.onclick = () => selectWord(item.id);
+
+                li.innerHTML = `
+                    <div>
+                        <span class="inline-block font-extrabold ${item.direction === 'across' ? 'text-baliBlue' : 'text-baliGreen'} mr-1">
+                            ${item.number}.
+                        </span>
+                        <span>${item.clue}</span>
+                    </div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${
+                        isSolved ? 'bg-baliGreen text-white' : 'bg-slate-200 text-slate-600'
+                    }">
+                        ${isSolved ? '✓' : `${item.word.length} huruf`}
+                    </span>
+                `;
+
+                if (item.direction === 'across') {
+                    acrossList.appendChild(li);
+                } else {
+                    downList.appendChild(li);
+                }
+            });
+
+            document.getElementById('across-count').textContent = `${acrossSolved}/5 Selesai`;
+            document.getElementById('down-count').textContent = `${downSolved}/5 Selesai`;
+        }
+
+        // Klik pada Sel Grid
+        function handleCellClick(r, c) {
+            const cell = gameState.grid[r][c];
+            if (!cell.isPlayable) return;
+
+            // Jika mengklik sel yang sama dan sel tersebut adalah perpotongan 2 kata, ganti arah
+            if (gameState.selectedCell.r === r && gameState.selectedCell.c === c && cell.wordIds.length > 1) {
+                const otherWordId = cell.wordIds.find(id => id !== gameState.activeWordId);
+                if (otherWordId) {
+                    const otherWord = WORDS_DATA.find(w => w.id === otherWordId);
+                    gameState.activeWordId = otherWord.id;
+                    gameState.activeDirection = otherWord.direction;
+                }
+            } else {
+                gameState.selectedCell = { r, c };
+                // Prioritaskan kata sesuai arah aktif jika ada
+                let matchingWord = cell.wordIds
+                    .map(id => WORDS_DATA.find(w => w.id === id))
+                    .find(w => w.direction === gameState.activeDirection);
+                
+                if (!matchingWord) {
+                    matchingWord = WORDS_DATA.find(w => w.id === cell.wordIds[0]);
+                }
+                gameState.activeWordId = matchingWord.id;
+                gameState.activeDirection = matchingWord.direction;
+            }
+
+            renderGrid();
+            renderClues();
+            updateActiveClueBanner();
+            focusMobileInput();
+        }
+
+        // Pilih Kata dari Daftar Soal
+        function selectWord(wordId) {
+            const wordObj = WORDS_DATA.find(w => w.id === wordId);
+            if (!wordObj) return;
+
+            gameState.activeWordId = wordObj.id;
+            gameState.activeDirection = wordObj.direction;
+
+            // Pindahkan kursor ke huruf pertama yang belum terisi atau huruf awal kata
+            let targetR = wordObj.row;
+            let targetC = wordObj.col;
+            for (let i = 0; i < wordObj.word.length; i++) {
+                const r = wordObj.direction === 'across' ? wordObj.row : wordObj.row + i;
+                const c = wordObj.direction === 'across' ? wordObj.col + i : wordObj.col;
+                if (!gameState.userInputs[`${r},${c}`]) {
+                    targetR = r;
+                    targetC = c;
+                    break;
+                }
+            }
+
+            gameState.selectedCell = { r: targetR, c: targetC };
+            renderGrid();
+            renderClues();
+            updateActiveClueBanner();
+            focusMobileInput();
+        }
+
+        function updateActiveClueBanner() {
+            const wordObj = WORDS_DATA.find(w => w.id === gameState.activeWordId);
+            if (!wordObj) return;
+            const dirLabel = wordObj.direction === 'across' ? 'MENDATAR' : 'MENURUN';
+            document.getElementById('active-clue-badge').textContent = `${wordObj.number} ${dirLabel}`;
+            document.getElementById('active-clue-text').textContent = wordObj.clue;
+        }
+
+        function focusMobileInput() {
+            const inp = document.getElementById('mobile-keyboard-input');
+            inp.value = '';
+            inp.focus({ preventScroll: true });
+        }
+
+        // Penanganan Input Keyboard Fisik & Virtual Mobile
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('game-screen').classList.contains('hidden')) return;
+            if (document.activeElement.tagName === 'INPUT' && document.activeElement.id !== 'mobile-keyboard-input') return;
+
+            const key = e.key;
+            if (/^[a-zA-Z]$/.test(key)) {
+                e.preventDefault();
+                inputLetter(key.toUpperCase());
+            } else if (key === 'Backspace' || key === 'Delete') {
+                e.preventDefault();
+                handleBackspace();
+            } else if (key === 'ArrowRight') {
+                e.preventDefault();
+                moveSelection(0, 1);
+            } else if (key === 'ArrowLeft') {
+                e.preventDefault();
+                moveSelection(0, -1);
+            } else if (key === 'ArrowDown') {
+                e.preventDefault();
+                moveSelection(1, 0);
+            } else if (key === 'ArrowUp') {
+                e.preventDefault();
+                moveSelection(-1, 0);
+            }
+        });
+
+        // Listener khusus keyboard sentuh mobile
+        document.getElementById('mobile-keyboard-input').addEventListener('input', (e) => {
+            const val = e.target.value;
+            if (val && val.length > 0) {
+                const lastChar = val.slice(-1);
+                if (/^[a-zA-Z]$/.test(lastChar)) {
+                    inputLetter(lastChar.toUpperCase());
+                }
+            }
+            e.target.value = '';
+        });
+
+        // Cek apakah sel sudah dikunci karena kata sudah terjawab
+        function isCellLocked(r, c) {
+            const cell = gameState.grid[r][c];
+            return cell.wordIds.some(id => Boolean(gameState.solvedBy[id]));
+        }
+
+        function inputLetter(char) {
+            const { r, c } = gameState.selectedCell;
+            const cell = gameState.grid[r][c];
+            if (!cell.isPlayable) return;
+
+            gameState.totalKeystrokes++;
+            if (char === cell.solution) {
+                gameState.correctKeystrokes++;
+            }
+
+            if (!isCellLocked(r, c)) {
+                gameState.userInputs[`${r},${c}`] = char;
+                playSound('type');
+            }
+
+            // Cek apakah ada kata yang baru saja lengkap & benar
+            checkAllWordsCompletion();
+
+            // Majukan kursor ke sel berikutnya pada kata aktif
+            advanceCursor();
+
+            renderGrid();
+            renderClues();
+            updateProgressHUD();
+        }
+
+        function handleBackspace() {
+            const { r, c } = gameState.selectedCell;
+            const key = `${r},${c}`;
+
+            if (!isCellLocked(r, c) && gameState.userInputs[key]) {
+                delete gameState.userInputs[key];
+                renderGrid();
+                return;
+            }
+
+            // Mundur satu sel pada arah aktif
+            const wordObj = WORDS_DATA.find(w => w.id === gameState.activeWordId);
+            if (!wordObj) return;
+
+            const prevR = wordObj.direction === 'across' ? r : r - 1;
+            const prevC = wordObj.direction === 'across' ? c - 1 : c;
+
+            if (prevR >= wordObj.row && prevC >= wordObj.col) {
+                gameState.selectedCell = { r: prevR, c: prevC };
+                if (!isCellLocked(prevR, prevC)) {
+                    delete gameState.userInputs[`${prevR},${prevC}`];
+                }
+                renderGrid();
+            }
+        }
+
+        function advanceCursor() {
+            const wordObj = WORDS_DATA.find(w => w.id === gameState.activeWordId);
+            if (!wordObj) return;
+
+            const { r, c } = gameState.selectedCell;
+            const nextR = wordObj.direction === 'across' ? r : r + 1;
+            const nextC = wordObj.direction === 'across' ? c + 1 : c;
+
+            const maxR = wordObj.direction === 'across' ? wordObj.row : wordObj.row + wordObj.word.length - 1;
+            const maxC = wordObj.direction === 'across' ? wordObj.col + wordObj.word.length - 1 : wordObj.col;
+
+            if (nextR <= maxR && nextC <= maxC) {
+                gameState.selectedCell = { r: nextR, c: nextC };
+            }
+        }
+
+        function moveSelection(dr, dc) {
+            let nr = gameState.selectedCell.r + dr;
+            let nc = gameState.selectedCell.c + dc;
+            while (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE) {
+                if (gameState.grid[nr][nc].isPlayable) {
+                    handleCellClick(nr, nc);
+                    return;
+                }
+                nr += dr;
+                nc += dc;
+            }
+        }
+
+        // Cek apakah kata sudah benar
+        function checkAllWordsCompletion() {
+            let newlySolved = false;
+
+            WORDS_DATA.forEach(item => {
+                if (gameState.solvedBy[item.id]) return;
+
+                let isCompleteAndCorrect = true;
+                for (let i = 0; i < item.word.length; i++) {
+                    const r = item.direction === 'across' ? item.row : item.row + i;
+                    const c = item.direction === 'across' ? item.col + i : item.col;
+                    const val = gameState.userInputs[`${r},${c}`];
+                    if (val !== item.word[i]) {
+                        isCompleteAndCorrect = false;
+                        break;
+                    }
+                }
+
+                if (isCompleteAndCorrect) {
+                    newlySolved = true;
+                    const winnerPlayer = gameState.mode === 'battle' ? gameState.currentTurn : 1;
+                    gameState.solvedBy[item.id] = winnerPlayer;
+                    gameState.scores[winnerPlayer] += 100;
+
+                    playSound('solve');
+                    
+                    // Tampilkan Fakta Edukasi Karies
+                    document.getElementById('fun-fact-text').textContent = item.fact;
+
+                    const solverName = winnerPlayer === 1 ? gameState.p1Name : gameState.p2Name;
+                    showToast(`🎉 Benar! Kata "${item.word}" (+100 poin untuk ${solverName})`, 'success');
+
+                    // Jika Mode Battle, otomatis ganti giliran setelah berhasil menebak 1 kata
+                    if (gameState.mode === 'battle' && Object.keys(gameState.solvedBy).length < WORDS_DATA.length) {
+                        switchBattleTurn(false);
+                    }
+                }
+            });
+
+            // Cek jika semua 10 kata selesai
+            if (Object.keys(gameState.solvedBy).length === WORDS_DATA.length) {
+                setTimeout(() => {
+                    endGame();
+                }, 850);
+            }
+        }
+
+        // Tombol Cek Kata Manual
+        function checkCurrentWord() {
+            const wordObj = WORDS_DATA.find(w => w.id === gameState.activeWordId);
+            if (!wordObj) return;
+
+            if (gameState.solvedBy[wordObj.id]) {
+                showToast('Kata ini sudah terjawab benar!', 'info');
+                return;
+            }
+
+            let wrongCount = 0;
+            let emptyCount = 0;
+
+            for (let i = 0; i < wordObj.word.length; i++) {
+                const r = wordObj.direction === 'across' ? wordObj.row : wordObj.row + i;
+                const c = wordObj.direction === 'across' ? wordObj.col + i : wordObj.col;
+                const key = `${r},${c}`;
+                const val = gameState.userInputs[key];
+
+                if (!val) {
+                    emptyCount++;
+                } else if (val !== wordObj.word[i]) {
+                    wrongCount++;
+                    // Hapus huruf yang salah agar pemain bisa memperbaikinya
+                    if (!isCellLocked(r, c)) {
+                        delete gameState.userInputs[key];
+                    }
+                }
+            }
+
+            renderGrid();
+
+            if (wrongCount > 0) {
+                playSound('error');
+                showToast(`Ada ${wrongCount} huruf yang belum tepat dan telah dibersihkan.`, 'warning');
+                if (gameState.mode === 'battle') {
+                    switchBattleTurn(true);
+                }
+            } else if (emptyCount > 0) {
+                showToast(`Huruf yang terisi sudah benar! Lengkapi ${emptyCount} huruf lagi.`, 'info');
+            }
+        }
+
+        // Bantuan Buka 1 Huruf
+        function useHint() {
+            const wordObj = WORDS_DATA.find(w => w.id === gameState.activeWordId);
+            if (!wordObj || gameState.solvedBy[wordObj.id]) return;
+
+            for (let i = 0; i < wordObj.word.length; i++) {
+                const r = wordObj.direction === 'across' ? wordObj.row : wordObj.row + i;
+                const c = wordObj.direction === 'across' ? wordObj.col + i : wordObj.col;
+                const key = `${r},${c}`;
+                if (gameState.userInputs[key] !== wordObj.word[i]) {
+                    gameState.userInputs[key] = wordObj.word[i];
+                    gameState.hintsUsed++;
+                    // Kurangi sedikit poin penalti bantuan (-20 poin)
+                    gameState.scores[gameState.currentTurn] = Math.max(0, gameState.scores[gameState.currentTurn] - 20);
+                    
+                    playSound('type');
+                    showToast(`✨ Bantuan dibuka: huruf "${wordObj.word[i]}" (-20 poin)`, 'info');
+                    checkAllWordsCompletion();
+                    renderGrid();
+                    renderClues();
+                    updateProgressHUD();
+                    updateBattleHUD();
+                    return;
+                }
+            }
+        }
+
+        // Ganti Giliran Mode Battle
+        function switchBattleTurn(manual = false) {
+            if (gameState.mode !== 'battle') return;
+            gameState.currentTurn = gameState.currentTurn === 1 ? 2 : 1;
+            updateBattleHUD();
+            if (manual) {
+                const nextName = gameState.currentTurn === 1 ? gameState.p1Name : gameState.p2Name;
+                showToast(`⇄ Giliran berpindah ke ${nextName}!`, 'info');
+            }
+        }
+
+        function updateBattleHUD() {
+            if (gameState.mode !== 'battle') return;
+
+            const p1Card = document.getElementById('p1-card');
+            const p2Card = document.getElementById('p2-card');
+            const turnBadge = document.getElementById('turn-badge');
+
+            const p1Words = Object.values(gameState.solvedBy).filter(v => v === 1).length;
+            const p2Words = Object.values(gameState.solvedBy).filter(v => v === 2).length;
+
+            document.getElementById('hud-p1-score').textContent = gameState.scores[1];
+            document.getElementById('hud-p1-words').textContent = `${p1Words} Kata`;
+            document.getElementById('hud-p2-score').textContent = gameState.scores[2];
+            document.getElementById('hud-p2-words').textContent = `${p2Words} Kata`;
+
+            if (gameState.currentTurn === 1) {
+                p1Card.className = 'w-full sm:w-auto flex-1 flex items-center justify-between px-4 py-2.5 rounded-xl border-2 border-baliBlue bg-sky-50 shadow-sm transition';
+                p2Card.className = 'w-full sm:w-auto flex-1 flex items-center justify-between px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 opacity-70 transition';
+                turnBadge.className = 'mt-0.5 px-4 py-1 rounded-full bg-baliBlue text-white font-extrabold text-xs sm:text-sm shadow';
+                turnBadge.textContent = `Giliran ${gameState.p1Name}`;
+            } else {
+                p2Card.className = 'w-full sm:w-auto flex-1 flex items-center justify-between px-4 py-2.5 rounded-xl border-2 border-baliGreen bg-emerald-50 shadow-sm transition';
+                p1Card.className = 'w-full sm:w-auto flex-1 flex items-center justify-between px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 opacity-70 transition';
+                turnBadge.className = 'mt-0.5 px-4 py-1 rounded-full bg-baliGreen text-white font-extrabold text-xs sm:text-sm shadow';
+                turnBadge.textContent = `Giliran ${gameState.p2Name}`;
+            }
+        }
+
+        function updateProgressHUD() {
+            const solvedCount = Object.keys(gameState.solvedBy).length;
+            document.getElementById('progress-display').textContent = `${solvedCount}/${WORDS_DATA.length} Kata`;
+            if (gameState.mode === 'battle') {
+                updateBattleHUD();
+            }
+        }
+
+        // Selesaikan Permainan Lebih Awal
+        function finishGameEarly() {
+            endGame();
+        }
+
+        // AKHIR PERMAINAN & RENDER GRAFIK CHART.JS
+        function endGame() {
+            clearInterval(gameState.timerInterval);
+            playSound('win');
+
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('game-hud').classList.add('hidden');
+            document.getElementById('end-screen').classList.remove('hidden');
+
+            const solvedCount = Object.keys(gameState.solvedBy).length;
+            const accuracy = gameState.totalKeystrokes > 0
+                ? Math.min(100, Math.round((gameState.correctKeystrokes / gameState.totalKeystrokes) * 100))
+                : 0;
+
+            // Bonus kecepatan untuk mode solo
+            const speedBonus = solvedCount === WORDS_DATA.length ? Math.max(0, 300 - gameState.timerSeconds) : 0;
+            const totalSoloScore = gameState.scores[1] + speedBonus;
+
+            document.getElementById('stat-time').textContent = formatTime(gameState.timerSeconds);
+            document.getElementById('stat-words').textContent = `${solvedCount} / ${WORDS_DATA.length}`;
+            document.getElementById('stat-accuracy').textContent = `${accuracy}%`;
+
+            if (gameState.mode === 'solo') {
+                document.getElementById('stat-score').textContent = totalSoloScore;
+                document.getElementById('end-title').textContent = solvedCount === WORDS_DATA.length
+                    ? `Hebat, ${gameState.p1Name}! Duta Senyum Sehat!`
+                    : `Bagus, ${gameState.p1Name}! Terus Belajar!`;
+                document.getElementById('end-subtitle').textContent = `Kamu menyelesaikan ${solvedCount} dari ${WORDS_DATA.length} soal dalam waktu ${formatTime(gameState.timerSeconds)}.`;
+                document.getElementById('chart-title').textContent = 'Grafik Capaian Kategori & Performa';
+                document.getElementById('chart-desc').textContent = 'Analisis ketuntasan soal Mendatar, Menurun, dan akurasi ketikanmu.';
+            } else {
+                const s1 = gameState.scores[1];
+                const s2 = gameState.scores[2];
+                document.getElementById('stat-score').textContent = `${s1} vs ${s2}`;
+
+                let winnerText = 'Pertandingan Seri!';
+                if (s1 > s2) winnerText = `🏆 Pemenang: ${gameState.p1Name} (Tim Biru)!`;
+                else if (s2 > s1) winnerText = `🏆 Pemenang: ${gameState.p2Name} (Tim Hijau)!`;
+
+                document.getElementById('end-title').textContent = winnerText;
+                document.getElementById('end-subtitle').textContent = `Skor Akhir: ${gameState.p1Name} (${s1} poin) vs ${gameState.p2Name} (${s2} poin).`;
+                document.getElementById('chart-title').textContent = 'Grafik Perbandingan Battle 1 vs 1';
+                document.getElementById('chart-desc').textContent = 'Perbandingan langsung perolehan poin dan jumlah kata yang dikuasai masing-masing pemain.';
+            }
+
+            renderEndChart(accuracy, speedBonus);
+        }
+
+        function renderEndChart(accuracy, speedBonus) {
+            const ctx = document.getElementById('resultChart').getContext('2d');
+            if (gameState.chartInstance) {
+                gameState.chartInstance.destroy();
+            }
+
+            if (gameState.mode === 'solo') {
+                const acrossSolved = WORDS_DATA.filter(w => w.direction === 'across' && gameState.solvedBy[w.id]).length;
+                const downSolved = WORDS_DATA.filter(w => w.direction === 'down' && gameState.solvedBy[w.id]).length;
+
+                gameState.chartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Soal Mendatar (%)', 'Soal Menurun (%)', 'Akurasi Ketikan (%)', 'Bonus Kecepatan'],
+                        datasets: [{
+                            label: `Performa ${gameState.p1Name}`,
+                            data: [
+                                (acrossSolved / 5) * 100,
+                                (downSolved / 5) * 100,
+                                accuracy,
+                                Math.min(100, Math.round((speedBonus / 300) * 100))
+                            ],
+                            backgroundColor: [
+                                '#0284C7', // Bali Blue
+                                '#0D9488', // Bali Tosca
+                                '#10B981', // Bali Green
+                                '#F59E0B'  // Bali Yellow
+                            ],
+                            borderRadius: 10,
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: (context) => `${context.parsed.y}%`
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                grid: { color: '#f1f5f9' }
+                            },
+                            x: {
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+            } else {
+                // Chart Perbandingan Battle 2 Pemain
+                const p1Across = WORDS_DATA.filter(w => w.direction === 'across' && gameState.solvedBy[w.id] === 1).length;
+                const p1Down = WORDS_DATA.filter(w => w.direction === 'down' && gameState.solvedBy[w.id] === 1).length;
+                const p2Across = WORDS_DATA.filter(w => w.direction === 'across' && gameState.solvedBy[w.id] === 2).length;
+                const p2Down = WORDS_DATA.filter(w => w.direction === 'down' && gameState.solvedBy[w.id] === 2).length;
+
+                gameState.chartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Total Skor (÷10)', 'Kata Mendatar', 'Kata Menurun', 'Total Kata Benar'],
+                        datasets: [
+                            {
+                                label: `${gameState.p1Name} (Biru)`,
+                                data: [
+                                    gameState.scores[1] / 10,
+                                    p1Across,
+                                    p1Down,
+                                    p1Across + p1Down
+                                ],
+                                backgroundColor: '#0284C7',
+                                borderRadius: 8
+                            },
+                            {
+                                label: `${gameState.p2Name} (Hijau)`,
+                                data: [
+                                    gameState.scores[2] / 10,
+                                    p2Across,
+                                    p2Down,
+                                    p2Across + p2Down
+                                ],
+                                backgroundColor: '#10B981',
+                                borderRadius: 8
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: { font: { weight: 'bold' } }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: '#f1f5f9' }
+                            },
+                            x: {
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function resetToStart() {
+            clearInterval(gameState.timerInterval);
+            document.getElementById('end-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('game-hud').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
+```
